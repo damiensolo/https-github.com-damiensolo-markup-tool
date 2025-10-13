@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { Rectangle } from '../types';
 import { BottomSheet } from '../components/BottomSheet';
-import { EyeIcon, EyeSlashIcon, LockClosedIcon, LockOpenIcon, PencilIcon, MarkupRectangleIcon, TrashIcon } from '../components/Icons';
+import { EyeIcon, EyeSlashIcon, LockClosedIcon, LockOpenIcon, PencilIcon, MarkupRectangleIcon, MarkupEllipseIcon, TrashIcon } from '../components/Icons';
 
 interface LayersSheetProps {
     isOpen: boolean;
@@ -44,12 +44,23 @@ const MarkupItem: React.FC<{
         setIsEditing(false);
     };
 
+    const MarkupIcon = () => {
+      const className = "w-6 h-6 text-gray-500 dark:text-gray-400 flex-shrink-0";
+      switch (rectangle.shape) {
+        case 'ellipse':
+          return <MarkupEllipseIcon className={className} />;
+        case 'rectangle':
+        default:
+          return <MarkupRectangleIcon className={className} />;
+      }
+    };
+
     return (
         <li
             onClick={onSelect}
             className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-blue-500/20' : 'hover:bg-gray-200 dark:hover:bg-gray-700'}`}
         >
-            <MarkupRectangleIcon className="w-6 h-6 text-gray-500 dark:text-gray-400 flex-shrink-0" />
+            <MarkupIcon />
             <div className="flex-grow">
                 {isEditing ? (
                     <input
@@ -105,7 +116,7 @@ export const LayersSheet: React.FC<LayersSheetProps> = ({ isOpen, onClose, recta
                     </ul>
                 ) : (
                     <p className="text-center text-gray-500 dark:text-gray-400 py-8">
-                        No markups yet. Use the rectangle tool to create one.
+                        No markups yet. Use a drawing tool to create one.
                     </p>
                 )}
             </div>

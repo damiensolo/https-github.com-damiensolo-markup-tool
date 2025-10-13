@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import type React from 'react';
-import type { Rectangle } from '../types';
+import type { Rectangle, ActiveTool } from '../types';
 
-type ActiveTool = 'select' | 'rectangle';
 type ResizeHandle = 'tl' | 'tr' | 'bl' | 'br';
 export interface ViewTransform { scale: number; translateX: number; translateY: number; }
 interface InteractionState {
@@ -18,8 +17,8 @@ interface InteractionState {
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 11;
 
-const normalizeRect = (rect: Omit<Rectangle, 'id' | 'name' | 'isVisible' | 'isLocked'> | Rectangle): Rectangle => {
-    const newRect = { ...rect, id: 'id' in rect ? rect.id : '', name: 'name' in rect ? rect.name : '', isVisible: 'isVisible' in rect ? rect.isVisible : true, isLocked: 'isLocked' in rect ? rect.isLocked : false };
+const normalizeRect = (rect: Omit<Rectangle, 'id' | 'name' | 'shape' | 'isVisible' | 'isLocked'> | Rectangle): Rectangle => {
+    const newRect = { ...rect, id: 'id' in rect ? rect.id : '', name: 'name' in rect ? rect.name : '', shape: 'shape' in rect ? rect.shape : 'rectangle' as const, isVisible: 'isVisible' in rect ? rect.isVisible : true, isLocked: 'isLocked' in rect ? rect.isLocked : false };
     if (newRect.width < 0) {
       newRect.x += newRect.width;
       newRect.width = Math.abs(newRect.width);
@@ -38,7 +37,7 @@ export const useBlueprintInteraction = (
     const [selectedRectId, setSelectedRectId] = useState<string | null>(null);
     const [activeTool, setActiveTool] = useState<ActiveTool>('select');
     const [viewTransform, setViewTransform] = useState<ViewTransform>({ scale: 1, translateX: 0, translateY: 0 });
-    const [currentRect, setCurrentRect] = useState<Omit<Rectangle, 'id' | 'name' | 'isVisible' | 'isLocked'> | null>(null);
+    const [currentRect, setCurrentRect] = useState<Omit<Rectangle, 'id' | 'name' | 'shape' | 'isVisible' | 'isLocked'> | null>(null);
     const [interaction, setInteraction] = useState<InteractionState>({ type: 'none' });
 
     const getCoordsFromEvent = (e: MouseEvent | TouchEvent): { x: number, y: number } | null => {
@@ -93,17 +92,17 @@ export const useBlueprintInteraction = (
                    relCoords.y >= norm.y && relCoords.y <= norm.y + norm.height;
         });
         
-        if (activeTool === 'rectangle' && !clickedRect) {
-            setSelectedRectId(null);
-            setInteraction({ type: 'drawing', startPoint: relCoords });
-            setCurrentRect({ x: relCoords.x, y: relCoords.y, width: 0, height: 0 });
-        } else if (activeTool === 'select') {
-            if (clickedRect) {
-                setSelectedRectId(clickedRect.id);
-                if (!clickedRect.isLocked) {
-                    setInteraction({ type: 'moving', startPoint: relCoords, initialRects: [clickedRect] });
-                }
-            } else {
+        if (clickedRect) {
+            setSelectedRectId(clickedRect.id);
+            if (!clickedRect.isLocked) {
+                setInteraction({ type: 'moving', startPoint: relCoords, initialRects: [clickedRect] });
+            }
+        } else {
+            if (activeTool !== 'select') {
+                setSelectedRectId(null);
+                setInteraction({ type: 'drawing', startPoint: relCoords });
+                setCurrentRect({ x: relCoords.x, y: relCoords.y, width: 0, height: 0 });
+            } else { // activeTool === 'select'
                 setSelectedRectId(null);
                 setInteraction({ type: 'panning', startPoint: screenCoords, initialTransform: viewTransform });
             }
@@ -174,21 +173,21 @@ export const useBlueprintInteraction = (
     };
 
     const handleInteractionEnd = () => {
-        if (interaction.type === 'drawing' && currentRect) {
+        if (interaction.type === 'drawing' && currentRect && activeTool !== 'select') {
             const normalized = normalizeRect(currentRect);
             if (Math.abs(normalized.width) > 1 && Math.abs(normalized.height) > 1) {
-                const newRect: Rectangle = {
+                const newMarkup: Rectangle = {
                      ...normalized,
                      id: Date.now().toString(),
-                     name: `Rectangle ${rectangles.length + 1}`,
+                     name: `${activeTool.charAt(0).toUpperCase() + activeTool.slice(1)} ${rectangles.filter(r => r.shape === activeTool).length + 1}`,
+                     shape: activeTool,
                      isVisible: true,
                      isLocked: false,
                 };
-                setRectangles(prev => [...prev, newRect]);
-                setSelectedRectId(newRect.id);
-                setActiveTool('select');
+                setRectangles(prev => [...prev, newMarkup]);
+                setSelectedRectId(newMarkup.id);
             }
-        } else if (interaction.type === 'resizing' && selectedRectId) {
+        } else if ((interaction.type === 'moving' || interaction.type === 'resizing') && selectedRectId) {
             setRectangles(rects => rects.map(r => r.id === selectedRectId ? normalizeRect(r) : r));
         }
         setInteraction({ type: 'none' });

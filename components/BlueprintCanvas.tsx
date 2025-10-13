@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react';
-import type { Rectangle, LinkableItemType } from '../types';
+import type { Rectangle, LinkableItemType, ActiveTool } from '../types';
 import { getTagInfo } from '../utils/helpers';
 
 interface BlueprintCanvasProps {
@@ -7,7 +7,8 @@ interface BlueprintCanvasProps {
     rectangles: Rectangle[];
     selectedRectId: string | null;
     viewTransform: { scale: number; translateX: number; translateY: number };
-    currentRect: Omit<Rectangle, 'id' | 'name' | 'isVisible' | 'isLocked'> | null;
+    currentRect: Omit<Rectangle, 'id' | 'name' | 'shape' | 'isVisible' | 'isLocked'> | null;
+    activeTool: ActiveTool;
     eventHandlers: {
         onMouseDown: (e: React.MouseEvent) => void;
         onMouseMove: (e: React.MouseEvent) => void;
@@ -21,8 +22,8 @@ interface BlueprintCanvasProps {
     onViewLinks: (rectId: string) => void;
 }
 
-const normalizeRect = (rect: Omit<Rectangle, 'id' | 'name' | 'isVisible' | 'isLocked'> | Rectangle): Rectangle => {
-    const newRect = { ...rect, id: 'id' in rect ? rect.id : '', name: 'name' in rect ? rect.name : '', isVisible: 'isVisible' in rect ? rect.isVisible : true, isLocked: 'isLocked' in rect ? rect.isLocked : false };
+const normalizeRect = (rect: Omit<Rectangle, 'id' | 'name' | 'shape'| 'isVisible' | 'isLocked'> | Rectangle): Rectangle => {
+    const newRect = { ...rect, id: 'id' in rect ? rect.id : '', name: 'name' in rect ? rect.name : '', shape: 'shape' in rect ? rect.shape : 'rectangle' as const, isVisible: 'isVisible' in rect ? rect.isVisible : true, isLocked: 'isLocked' in rect ? rect.isLocked : false };
     if (newRect.width < 0) {
       newRect.x += newRect.width;
       newRect.width = Math.abs(newRect.width);
@@ -48,6 +49,7 @@ export const BlueprintCanvas = forwardRef<HTMLDivElement, BlueprintCanvasProps>(
     selectedRectId,
     viewTransform,
     currentRect,
+    activeTool,
     eventHandlers,
     onViewLinks,
 }, ref) => {
@@ -101,7 +103,11 @@ export const BlueprintCanvas = forwardRef<HTMLDivElement, BlueprintCanvasProps>(
                         >
                             <div 
                                 className="w-full h-full pointer-events-none"
-                                style={{ border: `${2 / viewTransform.scale}px solid ${isSelected ? '#0ea5e9' : '#ef4444'}`, backgroundColor: 'transparent' }}
+                                style={{ 
+                                    border: `${2 / viewTransform.scale}px solid ${isSelected ? '#0ea5e9' : '#ef4444'}`, 
+                                    backgroundColor: 'transparent',
+                                    borderRadius: rect.shape === 'ellipse' ? '50%' : '0'
+                                }}
                             />
                             {hasLinks && (
                                 <div
@@ -145,7 +151,15 @@ export const BlueprintCanvas = forwardRef<HTMLDivElement, BlueprintCanvasProps>(
                     );
                 })}
             </div>
-            {currentScreenRect && <div className="absolute border-2 border-dashed border-red-500 pointer-events-none" style={currentScreenRect} />}
+            {currentScreenRect && (
+                <div 
+                    className="absolute border-2 border-dashed border-red-500 pointer-events-none"
+                    style={{
+                        ...currentScreenRect,
+                        borderRadius: activeTool === 'ellipse' ? '50%' : '0'
+                    }}
+                />
+            )}
         </div>
     );
 });

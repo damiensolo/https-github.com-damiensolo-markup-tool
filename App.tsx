@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import type { Rectangle, LinkableItemType, RfiData } from './types';
+import type { Rectangle, LinkableItemType, RfiData, ActiveTool } from './types';
 import { useAppData, itemTypeToKeyMap } from './hooks/useAppData';
 import { useBlueprintInteraction } from './hooks/useBlueprintInteraction';
 
@@ -206,6 +206,7 @@ const App: React.FC = () => {
                     selectedRectId={selectedRectId}
                     viewTransform={viewTransform}
                     currentRect={currentRect}
+                    activeTool={activeTool}
                     eventHandlers={eventHandlers}
                     onViewLinks={openLinkedDataSheet}
                 />

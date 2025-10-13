@@ -1,3 +1,5 @@
+// FIX: Removed self-import which was causing declaration conflicts.
+
 /**
  * Represents RFI data linked to a rectangle.
  */
@@ -54,6 +56,7 @@ export interface PhotoData {
 export interface Rectangle {
   id: string;
   name: string;
+  shape: 'rectangle' | 'ellipse' | 'arrow';
   isVisible: boolean;
   isLocked: boolean;
   x: number;
@@ -69,3 +72,5 @@ export interface Rectangle {
 
 export type LinkableItemType = 'rfi' | 'submittal' | 'punch' | 'drawing' | 'photo';
 export type LinkableItemKey = 'rfis' | 'submittals' | 'punches' | 'drawings' | 'photos';
+
+export type ActiveTool = 'select' | 'rectangle' | 'ellipse' | 'arrow';
