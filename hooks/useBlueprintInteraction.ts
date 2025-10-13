@@ -15,7 +15,7 @@ interface InteractionState {
 }
 
 const MIN_ZOOM = 0.2;
-const MAX_ZOOM = 11;
+const MAX_ZOOM = 12;
 
 const normalizeRect = (rect: Omit<Rectangle, 'id' | 'name' | 'shape' | 'isVisible' | 'isLocked'> | Rectangle): Rectangle => {
     const newRect = { ...rect, id: 'id' in rect ? rect.id : '', name: 'name' in rect ? rect.name : '', shape: 'shape' in rect ? rect.shape : 'rectangle' as const, isVisible: 'isVisible' in rect ? rect.isVisible : true, isLocked: 'isLocked' in rect ? rect.isLocked : false };
@@ -200,14 +200,32 @@ export const useBlueprintInteraction = (
         const rect = imageContainerRef.current.getBoundingClientRect();
         const mouseX = e.clientX - rect.left;
         const mouseY = e.clientY - rect.top;
-        const zoomFactor = 1.05;
-        const newScale = e.deltaY < 0 ? viewTransform.scale * zoomFactor : viewTransform.scale / zoomFactor;
+
+        // The previous implementation used a fixed zoom factor, which felt jerky and too sensitive.
+        // This new implementation bases the zoom amount on the scroll wheel's deltaY,
+        // making it proportional to how fast the user is scrolling.
+        // Math.exp() is used to create a smoother, more natural exponential zoom.
+        
+        // This factor controls how much the wheel delta affects the zoom.
+        // A smaller number means less sensitivity.
+        const zoomSensitivity = 0.0025; 
+        
+        const scaleMultiplier = Math.exp(e.deltaY * -zoomSensitivity);
+        const newScale = viewTransform.scale * scaleMultiplier;
+        
         const clampedScale = Math.max(MIN_ZOOM, Math.min(newScale, MAX_ZOOM));
+        
+        // If zoom is maxed/minned out, do nothing to prevent panning issues.
         if (clampedScale === viewTransform.scale) return;
+        
+        // Determine the point on the image under the cursor before the zoom
         const mousePointX = (mouseX - viewTransform.translateX) / viewTransform.scale;
         const mousePointY = (mouseY - viewTransform.translateY) / viewTransform.scale;
+        
+        // Calculate the new translation to keep the same point under the cursor after the zoom
         const newTranslateX = mouseX - mousePointX * clampedScale;
         const newTranslateY = mouseY - mousePointY * clampedScale;
+        
         setViewTransform({ scale: clampedScale, translateX: newTranslateX, translateY: newTranslateY });
     };
 

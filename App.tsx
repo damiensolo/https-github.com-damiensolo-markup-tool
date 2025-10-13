@@ -1,3 +1,4 @@
+
 import React, { useState, useRef } from 'react';
 import type { Rectangle, LinkableItemType, RfiData, ActiveTool } from './types';
 import { useAppData, itemTypeToKeyMap } from './hooks/useAppData';
@@ -10,7 +11,7 @@ import { DataListSheet } from './sheets/DataListSheet';
 import { RfiFormSheet } from './sheets/RfiFormSheet';
 import { LinkedDataSheet } from './sheets/LinkedDataSheet';
 import { LayersSheet } from './sheets/LayersSheet';
-import { UploadIcon } from './components/Icons';
+import { UploadIcon, ChevronLeftIcon } from './components/Icons';
 
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 11;
@@ -19,6 +20,7 @@ const easeInOutCubic = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 
 
 const App: React.FC = () => {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
   const [isLinkMenuOpen, setIsLinkMenuOpen] = useState(false);
   const [isRfiFormOpen, setIsRfiFormOpen] = useState(false);
   const [isDataListOpen, setIsDataListOpen] = useState<LinkableItemType | null>(null);
@@ -60,6 +62,7 @@ const App: React.FC = () => {
     setSelectedRectId(null);
     resetInteractionState();
     setImageSrc(null);
+    setFileName(null);
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -69,12 +72,17 @@ const App: React.FC = () => {
       reader.onload = (e) => {
         resetStateForNewImage();
         setImageSrc(e.target?.result as string);
+        setFileName(file.name);
       };
       reader.readAsDataURL(file);
       event.target.value = '';
     }
   };
   
+  const handleBack = () => {
+    resetStateForNewImage();
+  };
+
   const handleLinkItem = (item: any, type: LinkableItemType) => {
       if (!selectedRectId) return;
       setRectangles(prevRectangles => {
@@ -194,8 +202,21 @@ const App: React.FC = () => {
     <div className="w-full h-full bg-white dark:bg-gray-900 flex flex-col overflow-hidden relative">
         <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" ref={fileInputRef} />
         
-        <header className="flex-shrink-0 h-14 bg-gray-100/80 dark:bg-gray-800/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 flex items-center justify-center px-4 z-20">
-            <h1 className="font-semibold text-gray-900 dark:text-white">Blueprint</h1>
+        <header className="flex-shrink-0 pt-16 pb-2 bg-gray-100/80 dark:bg-gray-800/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 flex items-center z-20 px-4">
+            <div className="flex-1">
+              {imageSrc && (
+                  <button onClick={handleBack} className="flex items-center text-blue-500 dark:text-blue-400 -ml-2 p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors">
+                      <ChevronLeftIcon className="w-6 h-6" />
+                      <span className="text-lg font-medium">Back</span>
+                  </button>
+              )}
+            </div>
+            <div className="flex-1 text-center">
+              <h1 className="font-semibold text-gray-900 dark:text-white truncate">
+                  {fileName || ''}
+              </h1>
+            </div>
+            <div className="flex-1"></div>
         </header>
 
         <main className="flex-grow relative bg-gray-200 dark:bg-gray-800">
