@@ -122,6 +122,16 @@ const App: React.FC = () => {
       setSelectedRectId(null);
     }
   };
+  
+  const handleSelectLinkType = (type: LinkableItemType) => {
+    setIsLinkMenuOpen(false);
+    setIsDataListOpen(type);
+  };
+
+  const handleCreateRfiClick = () => {
+    setIsDataListOpen(null);
+    setIsRfiFormOpen(true);
+  };
 
   const zoomToRectangle = (rectId: string) => {
     let rect = rectangles.find(r => r.id === rectId);
@@ -225,14 +235,14 @@ const App: React.FC = () => {
             />
         )}
         
-        <LinkMenuSheet isOpen={isLinkMenuOpen} onClose={() => setIsLinkMenuOpen(false)} onSelectItem={(type) => setIsDataListOpen(type)} />
+        <LinkMenuSheet isOpen={isLinkMenuOpen} onClose={() => setIsLinkMenuOpen(false)} onSelectItem={handleSelectLinkType} />
         <DataListSheet 
             isOpen={!!isDataListOpen} 
             onClose={() => setIsDataListOpen(null)} 
             type={isDataListOpen} 
             items={isDataListOpen ? appData[itemTypeToKeyMap[isDataListOpen]] : []}
             onSelect={handleLinkItem} 
-            onCreateRfi={() => setIsRfiFormOpen(true)} 
+            onCreateRfi={handleCreateRfiClick} 
         />
         <RfiFormSheet 
             isOpen={isRfiFormOpen} 
