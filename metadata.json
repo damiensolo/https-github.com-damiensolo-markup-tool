@@ -1,5 +1,5 @@
 {
-  "name": "Markup Tool Prototype",
+  "name": "iOS markup Proto",
   "description": "An interactive tool to upload a blueprint image and highlight specific sections by drawing rectangles with a click-and-drag interface. Highlights are responsive to image size.",
   "requestFramePermissions": []
 }

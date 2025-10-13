@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Markup Tool Prototype</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Blueprint Markup</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
@@ -20,9 +20,79 @@
   }
 }
 </script>
+<style>
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  .phone-frame {
+    position: relative;
+    width: 100%;
+    max-width: 430px; /* iPhone 15 Pro Max width */
+    aspect-ratio: 393 / 852; /* Approximate iPhone screen ratio */
+    background: #111;
+    border-radius: 60px;
+    padding: 12px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 0 2px #000;
+    box-sizing: border-box;
+  }
+
+  .phone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    border-radius: 48px;
+    overflow: hidden;
+  }
+
+  .dynamic-island {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 36px;
+    background: #000;
+    border-radius: 18px;
+    z-index: 999;
+  }
+
+  .home-indicator {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 2.5px;
+    z-index: 999;
+  }
+
+  #root {
+    width: 100%;
+    height: 100%;
+  }
+</style>
 </head>
   <body>
-    <div id="root"></div>
+    <div class="phone-frame">
+      <div class="phone-screen">
+        <div class="dynamic-island"></div>
+        <div id="root"></div>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
     <script type="module" src="/index.tsx"></script>
   </body>
 </html>
