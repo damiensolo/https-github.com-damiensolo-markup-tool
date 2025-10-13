@@ -216,7 +216,16 @@ const App: React.FC = () => {
                   {fileName || ''}
               </h1>
             </div>
-            <div className="flex-1"></div>
+            <div className="flex-1 flex justify-end">
+                {imageSrc && (
+                    <button
+                        onClick={() => alert('Save functionality not implemented yet.')}
+                        className="text-lg font-medium text-blue-500 dark:text-blue-400 p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
+                    >
+                        Save
+                    </button>
+                )}
+            </div>
         </header>
 
         <main className="flex-grow relative bg-gray-200 dark:bg-gray-800">

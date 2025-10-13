@@ -86,14 +86,17 @@ export const BlueprintCanvas = forwardRef<HTMLDivElement, BlueprintCanvasProps>(
                 {visibleRects.map(rect => {
                     const norm = normalizeRect(rect);
                     const isSelected = selectedRectId === rect.id;
-                    const linkedCounts = {
+                    
+                    const linkedItemCounts: { [key in LinkableItemType]?: number } = {
                         rfi: rect.rfis?.length || 0,
                         submittal: rect.submittals?.length || 0,
                         punch: rect.punches?.length || 0,
                         drawing: rect.drawings?.length || 0,
                         photo: rect.photos?.length || 0,
                     };
-                    const hasLinks = Object.values(linkedCounts).some(count => count > 0);
+
+                    const linkedItemTypes = Object.keys(linkedItemCounts) as LinkableItemType[];
+                    const hasLinks = linkedItemTypes.some(type => linkedItemCounts[type]! > 0);
                     
                     return (
                         <div
@@ -104,7 +107,7 @@ export const BlueprintCanvas = forwardRef<HTMLDivElement, BlueprintCanvasProps>(
                             <div 
                                 className="w-full h-full pointer-events-none"
                                 style={{ 
-                                    border: `${2 / viewTransform.scale}px solid ${isSelected ? '#0ea5e9' : '#ef4444'}`, 
+                                    border: `${1.5 / viewTransform.scale}px solid ${isSelected ? '#0ea5e9' : '#ef4444'}`, 
                                     backgroundColor: 'transparent',
                                     borderRadius: rect.shape === 'ellipse' ? '50%' : '0'
                                 }}
@@ -123,13 +126,15 @@ export const BlueprintCanvas = forwardRef<HTMLDivElement, BlueprintCanvasProps>(
                                         onViewLinks(rect.id);
                                     }}
                                 >
-                                    {(Object.keys(linkedCounts) as LinkableItemType[]).map(type => {
-                                        const count = linkedCounts[type];
-                                        if (count === 0) return null;
+                                    {linkedItemTypes.map(type => {
+                                        const count = linkedItemCounts[type];
+                                        if (!count || count === 0) return null;
+
                                         const tag = getTagInfo(type);
-                                        const label = count > 1 ? `${tag.abbr}(${count})` : tag.abbr;
+                                        const label = `${tag.abbr}${count}`;
+                                        
                                         return (
-                                            <div key={type} title={`${count} ${tag.label}${count > 1 ? 's' : ''}`} className={`rounded-full py-1 px-4 flex items-center justify-center font-bold shadow-md ${tag.color} ${tag.textColor}`} style={{ fontSize: '10px', lineHeight: '1' }}>
+                                            <div key={type} title={`${count} ${tag.label}${count > 1 ? 's' : ''}`} className={`rounded py-1 px-3 flex items-center justify-center font-bold shadow-md ${tag.color} ${tag.textColor}`} style={{ fontSize: '10px', lineHeight: '1' }}>
                                                 {label}
                                             </div>
                                         );

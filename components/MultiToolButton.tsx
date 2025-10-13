@@ -25,9 +25,10 @@ export const MultiToolButton: React.FC<MultiToolButtonProps> = ({ tools, selecte
             <button
                 onClick={onToggle}
                 title={selectedTool.title}
-                className={`p-2 rounded-full transition-colors ${isActive ? 'bg-blue-500 text-white' : 'text-gray-100 hover:bg-gray-700'}`}
+                className={`flex flex-col items-center justify-center w-16 rounded-lg p-1 transition-colors ${isActive ? 'bg-blue-500 text-white' : 'text-gray-100 hover:bg-gray-700'}`}
             >
                 {selectedTool.icon}
+                <span className="text-xs mt-0.5">{selectedTool.title}</span>
             </button>
             {isOpen && (
                  <div

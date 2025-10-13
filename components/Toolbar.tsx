@@ -41,20 +41,35 @@ export const Toolbar: React.FC<ToolbarProps> = ({ activeTool, onToolChange, sele
 
     const currentDrawingTool = drawingTools.find(t => t.name === (activeTool !== 'select' ? activeTool : lastDrawingTool)) || drawingTools[0];
     
+    const buttonClass = "flex flex-col items-center justify-center w-16 rounded-lg p-1 transition-colors";
+    const textClass = "text-xs mt-0.5";
+
     return (
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20">
-            <div className="flex items-center gap-2 bg-gray-900/90 backdrop-blur-xl p-2 rounded-full shadow-lg border border-gray-700">
+            <div className="flex items-center gap-1 bg-gray-900/90 backdrop-blur-xl p-2 rounded-xl shadow-lg border border-gray-700">
                 {selectedRect ? (
                     <>
-                        <button onClick={onLink} title="Link Item" className="p-2 rounded-full hover:bg-gray-700 transition-colors"><LinkIcon className="w-6 h-6 text-gray-100" /></button>
-                        <div className="w-px h-6 bg-gray-600" />
-                        <button onClick={onInfo} title="View Linked Items" className="p-2 rounded-full hover:bg-gray-700 transition-colors"><InfoIcon className="w-6 h-6 text-gray-100" /></button>
-                        <div className="w-px h-6 bg-gray-600" />
-                        <button onClick={onDelete} title="Delete" className="p-2 rounded-full hover:bg-gray-700 transition-colors"><TrashIcon className="w-6 h-6 text-red-500" /></button>
+                        <button onClick={onLink} title="Link Item" className={`${buttonClass} text-gray-100 hover:bg-gray-700`}>
+                            <LinkIcon className="w-6 h-6" />
+                            <span className={textClass}>Link</span>
+                        </button>
+                        <div className="w-px h-10 bg-gray-600" />
+                        <button onClick={onInfo} title="View Linked Items" className={`${buttonClass} text-gray-100 hover:bg-gray-700`}>
+                            <InfoIcon className="w-6 h-6" />
+                            <span className={textClass}>Info</span>
+                        </button>
+                        <div className="w-px h-10 bg-gray-600" />
+                        <button onClick={onDelete} title="Delete" className={`${buttonClass} text-red-500 hover:bg-gray-700`}>
+                            <TrashIcon className="w-6 h-6" />
+                            <span className={textClass}>Delete</span>
+                        </button>
                     </>
                 ) : (
                     <>
-                        <button onClick={handleSelectToolClick} title="Select" className={`p-2 rounded-full transition-colors ${activeTool === 'select' ? 'bg-blue-500 text-white' : 'text-gray-100 hover:bg-gray-700'}`}><SelectIcon className="w-6 h-6" /></button>
+                        <button onClick={handleSelectToolClick} title="Select" className={`${buttonClass} ${activeTool === 'select' ? 'bg-blue-500 text-white' : 'text-gray-100 hover:bg-gray-700'}`}>
+                            <SelectIcon className="w-6 h-6" />
+                            <span className={textClass}>Select</span>
+                        </button>
                         
                         <MultiToolButton
                             tools={drawingTools}
@@ -65,8 +80,11 @@ export const Toolbar: React.FC<ToolbarProps> = ({ activeTool, onToolChange, sele
                             onToggle={() => setIsDrawingMenuOpen(prev => !prev)}
                         />
 
-                        <div className="w-px h-6 bg-gray-600" />
-                        <button onClick={handleLayersClick} title="Layers" className="p-2 rounded-full text-gray-100 hover:bg-gray-700 transition-colors"><LayersIcon className="w-6 h-6" /></button>
+                        <div className="w-px h-10 bg-gray-600" />
+                        <button onClick={handleLayersClick} title="Markup" className={`${buttonClass} text-gray-100 hover:bg-gray-700`}>
+                            <LayersIcon className="w-6 h-6" />
+                            <span className={textClass}>Markup</span>
+                        </button>
                     </>
                 )}
             </div>
